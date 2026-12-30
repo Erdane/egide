@@ -1,0 +1,369 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Égide, les aides</title>
+<meta name="description" content="Les aides de l'État en France et en Espagne, selon ton âge et ta situation">
+<link rel="icon" href="/icone.svg" type="image/svg+xml">
+<meta name="theme-color" content="#0f3d2e">
+<link rel="preload" href="/polices/syne-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/polices/atkinson-hyperlegible-latin-400.woff2" as="font" type="font/woff2" crossorigin>
+<link href="/commun.css" rel="stylesheet">
+<style>
+/* Les aides : on remplit un formulaire à l'encre de laiton (pays, âge, situation), et le guichet répond en dessous,
+   une ligne par aide, à déplier. Ce qui se termine bientôt passe devant. */
+.formulaire { display: grid; grid-template-columns: minmax(0, 1fr) minmax(260px, 340px); gap: 26px 48px; margin: 34px 0 8px; align-items: end; }
+.formulaire h2 { margin: 0; font-family: var(--affiche); font-weight: 800; font-size: clamp(2.2rem, 5.6vw, 3.9rem); line-height: .98; letter-spacing: -.035em; }
+.formulaire h2 span { color: var(--laiton); }
+.formulaire p { margin: 10px 0 0; opacity: .85; max-width: 56ch; }
+.pays { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.age { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 2px 16px; align-items: center; margin-top: 16px; }
+.age output { grid-row: 1 / span 2; font-family: var(--affiche); font-weight: 800; font-size: 3.2rem; line-height: 1; letter-spacing: -.04em; color: var(--laiton); font-variant-numeric: tabular-nums; min-width: 2ch; }
+.age label { font-weight: 700; }
+.age input { width: 100%; accent-color: var(--laiton); height: 28px; margin: 0; }
+.salaire { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px 20px; align-items: end; margin-top: 22px; }
+.salaire label, .salaire .titre { display: block; font-weight: 700; margin-bottom: 8px; }
+.salaire > p { grid-column: 1 / -1; }
+.salaire button.lien { border: 0; background: transparent; padding: 4px 0; text-decoration: underline; text-underline-offset: 3px; font-weight: 700; }
+.saisie { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; background: rgba(255, 255, 255, .1); border: 1.5px solid rgba(255, 255, 255, .28); border-radius: 12px; padding: 0 14px; }
+.saisie:focus-within { outline: 3px solid var(--focus); outline-offset: 2px; }
+.saisie input { min-width: 0; width: 100%; background: transparent; border: 0; outline: none; padding: 9px 0; font-family: var(--affiche); font-weight: 700; font-size: 1.35rem; font-variant-numeric: tabular-nums; }
+.saisie input::placeholder { color: var(--sur-bouteille); opacity: .5; }
+.saisie span { font-weight: 700; }
+.mois { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.mois .tampon { min-height: 53px; }
+.salaire p { margin: 0; font-size: .95rem; opacity: .9; max-width: 80ch; }
+fieldset { border: 0; margin: 22px 0 0; padding: 0; min-width: 0; }
+legend { padding: 0; font-weight: 700; margin-bottom: 10px; }
+.tampons { display: flex; flex-wrap: wrap; gap: 8px; }
+.tampon { position: relative; border: 0; background: rgba(255, 255, 255, .07); color: var(--sur-bouteille); border-radius: 10px; padding: 10px 14px; font-weight: 700; font-size: .95rem; min-height: 44px; }
+.tampon::before { content: ""; position: absolute; inset: 3px; border: 1.5px dashed rgba(201, 164, 76, .5); border-radius: 8px; pointer-events: none; }
+.tampon:hover { background: rgba(255, 255, 255, .13); }
+.tampon[aria-pressed="true"] { background: var(--laiton); color: #0f3d2e; }
+.tampon[aria-pressed="true"]::before { border-color: rgba(15, 61, 46, .6); }
+.pays .tampon { font-family: var(--affiche); font-weight: 800; font-size: 1.2rem; padding: 14px; }
+.effacer { border: 0; background: transparent; color: var(--sur-bouteille); text-decoration: underline; text-underline-offset: 3px; padding: 10px 6px; min-height: 44px; }
+
+.reponse { margin-top: -18px; background: var(--papier); border-radius: 22px; padding: 26px 28px 28px; box-shadow: 0 20px 50px -34px rgba(10, 30, 22, .55); position: relative; }
+.reponse h2 { margin: 0; font-family: var(--affiche); font-weight: 800; font-size: 1.7rem; letter-spacing: -.02em; line-height: 1.15; }
+.reponse .sous { margin: 6px 0 0; color: var(--encre-2); max-width: 70ch; }
+.cherche { display: flex; align-items: center; gap: 10px; margin-top: 16px; background: var(--creux); border: 1.5px solid var(--trait); border-radius: 14px; padding: 2px 14px; }
+.cherche input { flex: 1; min-width: 0; background: transparent; border: 0; padding: 11px 0; outline: none; }
+.cherche:focus-within { outline: 3px solid var(--focus); outline-offset: 2px; }
+.sommaire { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 14px; }
+.sommaire a { text-decoration: none; background: var(--creux); border: 1px solid var(--trait); border-radius: 999px; padding: 7px 13px; font-size: .92rem; font-weight: 700; }
+.sommaire a:hover { border-color: var(--encre-3); }
+.sommaire span { color: var(--encre-3); font-weight: 400; }
+.bientot { margin-top: 22px; background: var(--laiton-clair); border-radius: 16px; padding: 16px 18px; }
+.bientot h3 { margin: 0 0 8px; font-family: var(--affiche); font-weight: 700; font-size: 1.1rem; }
+.bientot ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 2px; }
+.bientot button { border: 0; background: transparent; text-align: left; padding: 8px 0; display: grid; grid-template-columns: 104px minmax(0, 1fr); gap: 12px; width: 100%; }
+.bientot button b { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.bientot button span { text-decoration: underline; text-underline-offset: 3px; }
+
+.theme { margin-top: 40px; scroll-margin-top: 16px; }
+.theme > h2 { margin: 0 0 12px; font-family: var(--affiche); font-weight: 800; font-size: 1.6rem; letter-spacing: -.02em; }
+.theme > p { margin: -6px 0 12px; color: var(--encre-2); max-width: 70ch; }
+.aides { display: grid; gap: 8px; }
+.aide { background: var(--papier); border-radius: 14px; scroll-margin-top: 16px; }
+.aide summary { list-style: none; cursor: pointer; display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr) 20px; gap: 4px 22px; align-items: center; padding: 14px 18px; border-radius: 14px; }
+.aide summary::-webkit-details-marker { display: none; }
+.aide summary:hover { background: var(--creux); }
+.aide h3 { margin: 0; font-size: 1.06rem; line-height: 1.3; }
+.aide .marques { display: flex; flex-wrap: wrap; gap: 4px 12px; margin-top: 3px; font-size: .86rem; color: var(--encre-2); }
+.aide .marques .fort { color: var(--condition); font-weight: 700; }
+.aide .marques .bon { color: var(--couvert); font-weight: 700; }
+.aide .marques .doute { color: var(--absent); font-weight: 700; }
+.aide .extrait { margin: 0; color: var(--encre-2); font-size: .97rem; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+.aide .fleche { stroke: var(--encre-3); transition: transform .15s ease; }
+.aide[open] .fleche { transform: rotate(180deg); }
+.aide[open] .extrait { visibility: hidden; }
+.detail { padding: 2px 18px 18px; display: grid; gap: 12px; }
+.detail p { margin: 0; max-width: 75ch; }
+.detail .montant { font-family: var(--affiche); font-weight: 700; font-size: 1.12rem; line-height: 1.4; letter-spacing: -.01em; }
+.detail .montant.long { font-family: var(--texte); font-size: 1.06rem; letter-spacing: 0; line-height: 1.5; }
+.detail dl { margin: 0; display: grid; gap: 8px; }
+.detail dl div { display: grid; grid-template-columns: 150px minmax(0, 75ch); gap: 12px; }
+.detail dt { font-weight: 700; color: var(--encre-2); }
+.detail dd { margin: 0; }
+.detail .bas { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; }
+.plein { text-decoration: none; background: var(--bouteille); color: var(--sur-bouteille); border-radius: 12px; padding: 11px 18px; font-weight: 700; }
+.detail .source { font-size: .88rem; color: var(--encre-2); }
+.vide { margin: 26px 0 0; color: var(--encre-2); }
+.a-part { margin-top: 46px; }
+.a-part > summary { cursor: pointer; font-family: var(--affiche); font-weight: 700; font-size: 1.15rem; padding: 8px 0; }
+.a-part .aides { margin-top: 10px; }
+.pied { margin: 50px 0 60px; color: var(--encre-2); font-size: .92rem; max-width: 80ch; }
+.pied p { margin: 0 0 6px; }
+@media (prefers-reduced-motion: reduce) { .aide .fleche { transition: none; } }
+@media (max-width: 760px) {
+  body { font-size: 16px; }
+  .formulaire { grid-template-columns: minmax(0, 1fr); margin-top: 24px; gap: 20px; }
+  .salaire { grid-template-columns: minmax(0, 1fr); gap: 14px; }
+  .reponse { padding: 20px 16px; border-radius: 18px; }
+  .reponse h2 { font-size: 1.35rem; }
+  .theme > h2 { font-size: 1.35rem; }
+  .aide summary { grid-template-columns: minmax(0, 1fr) 20px; padding: 13px 14px; }
+  .aide .extrait { grid-column: 1; grid-row: 2; }
+  .aide[open] .extrait { display: none; }
+  .aide .fleche { grid-column: 2; grid-row: 1; }
+  .detail { padding: 2px 14px 16px; }
+  .detail dl div { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  .bientot button { grid-template-columns: max-content minmax(0, 1fr); }
+  .sommaire { flex-wrap: nowrap; overflow-x: auto; margin-inline: -16px; padding-inline: 16px; scrollbar-width: none; }
+  .sommaire a { white-space: nowrap; padding: 10px 14px; }
+}
+</style>
+</head>
+<body>
+<header class="bande">
+  <div class="page">
+    <div class="tete">
+      <div class="marque">
+        <svg width="46" height="52" viewBox="0 0 46 52" aria-hidden="true"><path d="M23 2l20 7v15c0 13-9 22-20 26C12 46 3 37 3 24V9z" fill="var(--laiton)"/><path d="M23 9l13 4.6V24c0 8.6-5.6 14.8-13 18.4C15.6 38.8 10 32.6 10 24V13.6z" fill="var(--bouteille)"/><path d="M16.5 25.5l4.5 4.5 9-9.5" fill="none" stroke="var(--laiton)" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <div><h1>Égide</h1><p>Les aides de l'État, de 25 à 35 ans.</p></div>
+      </div>
+      <nav class="onglets" aria-label="Les deux parties d'Égide"><a href="/">Mes contrats</a><a href="/aides" aria-current="page">Les aides</a></nav>
+    </div>
+    <div class="formulaire">
+      <div>
+        <h2>Tu as droit à <span>quoi</span>&nbsp;?</h2>
+        <p>Dis où tu vis, ton âge et ce qui te ressemble : Égide garde les aides qui peuvent te concerner, avec le montant, les conditions et le site officiel où les demander.</p>
+      </div>
+      <div>
+        <div class="pays" id="pays" role="group" aria-label="Où tu vis"></div>
+        <div class="age"><output id="age-lu" for="age">30</output><label for="age">ans</label><input id="age" type="range" min="25" max="35" step="1" value="30"></div>
+      </div>
+    </div>
+    <div class="salaire">
+      <div><label for="salaire">Ton salaire net par mois, avant impôt</label>
+        <div class="saisie"><input id="salaire" type="text" inputmode="decimal" placeholder="Facultatif" autocomplete="off" aria-describedby="salaire-lu"><span aria-hidden="true">€</span></div></div>
+      <div><span class="titre" id="mois-titre">Payé sur</span><div class="mois" id="mois" role="group" aria-labelledby="mois-titre"></div></div>
+      <div><label for="primes">Autres primes de l'année, nettes</label>
+        <div class="saisie"><input id="primes" type="text" inputmode="decimal" placeholder="Facultatif" autocomplete="off" aria-describedby="salaire-lu"><span aria-hidden="true">€</span></div></div>
+      <p id="salaire-lu" aria-live="polite"></p>
+      <p id="depart" hidden></p>
+    </div>
+    <fieldset><legend>Ce qui te ressemble (plusieurs choix possibles)</legend><div class="tampons" id="situations"></div></fieldset>
+  </div>
+</header>
+
+<main class="page">
+  <section class="reponse">
+    <h2 id="titre" aria-live="polite">Je cherche…</h2>
+    <p class="sous" id="sous"></p>
+    <label class="cherche" for="recherche">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+      <span class="cache">Chercher une aide</span>
+      <input id="recherche" type="search" placeholder="Un mot : loyer, permis, crèche, dentiste…" autocomplete="off">
+    </label>
+    <nav class="sommaire" id="sommaire" aria-label="Aller à un thème"></nav>
+    <div class="bientot" id="bientot" hidden></div>
+  </section>
+  <div id="themes"></div>
+  <details class="a-part" id="trop-haut" hidden><summary></summary><div class="aides"></div></details>
+  <details class="a-part" id="a-part" hidden><summary></summary><div class="aides"></div></details>
+  <footer class="pied">
+    <p>Aides nationales seulement : ta région, ta ville ou ta communauté autonome peuvent en ajouter. Les montants ont été lus sur les sites officiels à la date indiquée sous chaque aide ; c'est l'organisme qui décide.</p>
+    <p>Le revenu fiscal et le brut sont estimés à partir de ton salaire actuel ; beaucoup d'aides regardent tes revenus d'il y a un ou deux ans. Prends le chiffre exact sur ton avis d'impôt avant de renoncer à une aide.</p>
+    <p>Ce que tu écris sur ton salaire ne quitte pas ce navigateur. Égide ne dépose aucune demande.</p>
+  </footer>
+</main>
+
+<script src="/revenus.js"></script>
+<script>
+"use strict";
+const $ = (s, r = document) => r.querySelector(s);
+function el(tag, attrs = {}, ...enfants) {
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) {
+    if (v == null || v === false) continue;
+    if (k === "class") e.className = v;
+    else if (k.startsWith("on")) e.addEventListener(k.slice(2), v);
+    else e.setAttribute(k, v === true ? "" : v);
+  }
+  for (const c of enfants.flat()) if (c != null && c !== false) e.append(c instanceof Node ? c : document.createTextNode(c));
+  return e;
+}
+function lire(k, defaut) { try { return JSON.parse(localStorage.getItem("egide.aides." + k)) ?? defaut; } catch { return defaut; } }
+function garder(k, v) { try { localStorage.setItem("egide.aides." + k, JSON.stringify(v)); } catch {} }
+const net = (t) => String(t || "").toLocaleLowerCase("fr").normalize("NFD").replace(/\p{Diacritic}/gu, "");
+const pluriel = (n, mot) => `${n} ${mot}${n > 1 ? "s" : ""}`;
+
+const PAYS = { fr: ["France", "En France"], es: ["Espagne", "En Espagne"] };
+const S = { pays: lire("pays", "fr"), age: Math.min(35, Math.max(25, Number(lire("age", 30)) || 30)), choix: new Set(lire("choix", [])), recherche: "", reponse: null,
+  salaire: Revenus.lireMontant(lire("salaire", "")), primes: Revenus.lireMontant(lire("primes", "")), depart: null, mois: [12, 13, 14].includes(lire("mois", 12)) ? lire("mois", 12) : 12 };
+if (!PAYS[S.pays]) S.pays = "fr";
+
+let numero = 0;
+async function chercher() {
+  const n = ++numero;
+  garder("pays", S.pays); garder("age", S.age); garder("choix", [...S.choix]);
+  const url = `/api/aides?${new URLSearchParams({ pays: S.pays, age: S.age, profils: [...S.choix].join(",") })}`;
+  try {
+    let r = await fetch(url);
+    if (r.status === 422 && S.choix.size) { S.choix.clear(); return chercher(); }      // situation retirée depuis
+    if (!r.ok) throw new Error(`erreur ${r.status}`);
+    r = await r.json();
+    if (n !== numero) return;
+    S.reponse = r;
+    afficher();
+  } catch (e) {
+    if (n !== numero) return;
+    $("#titre").textContent = "Égide ne répond pas";
+    $("#sous").textContent = `Vérifie que le PC est allumé, puis recharge la page (${e.message}).`;
+  }
+}
+
+function fleche() {
+  const s = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  for (const [k, v] of Object.entries({ class: "fleche", width: 20, height: 20, viewBox: "0 0 24 24", fill: "none", "stroke-width": 2.2, "stroke-linecap": "round", "stroke-linejoin": "round", "aria-hidden": "true" })) s.setAttribute(k, v);
+  const p = document.createElementNS("http://www.w3.org/2000/svg", "path");
+  p.setAttribute("d", "M6 9l6 6 6-6"); s.append(p);
+  return s;
+}
+const jour = (iso) => new Intl.DateTimeFormat("fr-FR", { day: "numeric", month: "long", year: "numeric" }).format(new Date(`${iso}T00:00:00`));
+function lireDate(d) { return /^\d{4}-\d{2}-\d{2}$/.test(d) ? jour(d) : d; }
+function trancheAge(a) {
+  if (a.age_min && a.age_max) return a.age_min === a.age_max ? `${a.age_min} ans` : `De ${a.age_min} à ${a.age_max} ans`;
+  return a.age_max ? `Jusqu'à ${a.age_max} ans` : a.age_min ? `À partir de ${a.age_min} ans` : "";
+}
+const euros = (n) => `${new Intl.NumberFormat("fr-FR", { maximumFractionDigits: 0 }).format(n)} €`;
+const arrondi = (n) => euros(n >= 5000 ? Math.round(n / 100) * 100 : Math.round(n / 10) * 10);
+const estimation = () => S.salaire ? Revenus.estimer(S.pays, S.salaire, S.mois, S.primes) : null;
+const avis = (a) => Revenus.avis(a.plafond, estimation(), S.choix);
+const BASES = { rfr: "revenu fiscal", part: "revenu fiscal par part", net: "salaire net", brut: "salaire brut" };
+/* L'étiquette et la phrase qui disent où tombe le salaire, avec les deux chiffres pour qu'on puisse juger. */
+function lireAvis(a) {
+  const v = avis(a);
+  if (!v) return null;
+  const p = a.plafond, [bas, haut] = v.bornes, par = p.mois ? " par mois" : " par an";
+  const plafond = haut === null ? `à partir de ${euros(bas)}` : bas === haut ? euros(bas) : `de ${euros(bas)} à ${euros(haut)}`;
+  const selon = p.varie ? `, selon ${p.varie}` : "", qui = p.perso ? "" : v.pour === "couple" ? " pour un couple" : p.varie === "le nombre d'enfants" ? "" : " pour une personne seule";
+  const chiffres = `Ton ${BASES[p.base]} : environ ${arrondi(v.valeur)}${par}. Plafond${qui} : ${plafond}${selon}.`;
+  const [classe, marque, suite] = {
+    passe: ["bon", "Ton salaire passe", ""],
+    depasse: ["doute", "Ton salaire dépasse le plafond", ""],
+    limite: ["fort", "Tout près du plafond", " Vérifie avec le chiffre exact de ton avis d'impôt ou de ta fiche de paie."],
+    varie: ["fort", `Dépend de ${p.varie}`, ""],
+    foyer: ["fort", "À voir avec tout le foyer", S.choix.has("couple") ? " Ajoute les revenus de la personne avec qui tu vis." : " Le plafond monte avec un enfant."],
+  }[v.etat];
+  return { etat: v.etat, classe, marque: marque.replace("de le ", "du "), phrase: chiffres + suite };
+}
+function ficheAide(a) {
+  const face = lireAvis(a);
+  const marques = [
+    a.etat === "ferme" ? el("span", { class: "doute" }, "Fermée") : a.etat === "annonce" ? el("span", { class: "fort" }, "Annoncée, pas encore ouverte") : null,
+    a.etat === "ouvert" && a.jours_restants != null && a.jours_restants <= 365 ? el("span", { class: "fort" }, `Jusqu'au ${jour(a.fin)}`) : null,
+    a.derniere_annee ? el("span", { class: "fort" }, `Dernière année : jusqu'à ${a.age_max} ans`) : a.age_max ? el("span", {}, trancheAge(a)) : null,
+    face ? el("span", { class: face.classe }, face.marque) : a.revenus && !/^(Sans |Pas de plafond légal|Pas de chômage|Pas encore)/.test(a.revenus) ? el("span", {}, "Selon tes revenus") : null,
+    a.statut === "a-verifier" ? el("span", { class: "doute" }, "À vérifier") : null,
+  ];
+  const lignes = [["Conditions", a.conditions], ["Revenus", a.revenus], ["Ton salaire", face?.phrase], [S.pays === "es" ? "Vivre en Espagne" : "Résidence", a.residence],
+    ["Âge", [trancheAge(a), a.age_note].filter(Boolean).join(". ").replace(/\.\. /g, ". ")], ["Comment faire", a.demarche], ["Délai", a.delai], ["Avec d'autres aides", a.cumul],
+    ["Bientôt", a.a_venir], ["À savoir", a.note]].filter(([, v]) => v);
+  const tel = String(a.telephone || "").trim();
+  return el("details", { class: "aide", id: a.cle },
+    el("summary", {}, el("div", {}, el("h3", {}, a.nom), el("div", { class: "marques" }, marques)), el("p", { class: "extrait" }, a.montant || a.resume), fleche()),
+    el("div", { class: "detail" },
+      el("p", {}, a.resume),
+      a.montant ? el("p", { class: "montant" + (a.montant.length > 90 ? " long" : "") }, a.montant) : null,
+      el("dl", {}, lignes.map(([k, v]) => el("div", {}, el("dt", {}, k), el("dd", {}, v))),
+        a.nom_local && a.nom_local !== a.nom ? el("div", {}, el("dt", {}, "Nom officiel"), el("dd", { lang: S.pays === "es" ? "es" : null }, a.nom_local)) : null,
+        a.organisme ? el("div", {}, el("dt", {}, "Qui s'en occupe"), el("dd", {}, a.organisme)) : null),
+      el("div", { class: "bas" }, el("a", { class: "plein", href: a.lien, target: "_blank", rel: "noopener noreferrer" }, "Ouvrir le site officiel"),
+        tel ? /^[+\d][\d\s.]*$/.test(tel) ? el("a", { href: `tel:${tel.replace(/[\s.]/g, "")}` }, `Appeler le ${tel}`) : el("span", {}, `Téléphone : ${tel}`) : null),
+      el("p", { class: "source" }, a.statut === "a-verifier" ? "Page ancienne ou impossible à relire : confirme avant de compter dessus. " : "", "Lu sur ",
+        el("a", { href: a.source_url, target: "_blank", rel: "noopener noreferrer" }, new URL(a.source_url).hostname.replace(/^www\./, "")), `, ${lireDate(a.source_date)}.`)));
+}
+function ouvrir(cle) {
+  const d = document.getElementById(cle);
+  if (!d) return;
+  const boite = d.parentElement.closest("details");
+  if (boite) boite.open = true;
+  d.open = true;
+  d.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
+  $("summary", d).focus({ preventScroll: true });
+}
+
+function lireSalaire() {
+  lireDepart();
+  const e = estimation(), saisi = $("#salaire").value.trim();
+  const compris = [S.mois > 12 ? `${S.mois}e mois` : "", S.primes ? "primes" : ""].filter(Boolean).join(" et ");
+  $("#salaire-lu").textContent = e ? `${compris ? `${compris[0].toUpperCase()}${compris.slice(1)} compris : ` : "Soit "}environ ${arrondi(e.an.net)} net par an, ${S.pays === "es" ? `${arrondi(e.an.brut)} brut` : `${arrondi(e.an.rfr)} de revenu fiscal`}.`
+    : saisi ? "Écris un montant par mois, par exemple 2 000." : S.pays === "es" ? "Pour savoir quelles aides il ouvre. Choisis 14 mois si tu as deux « pagas extras »." : "Pour savoir quelles aides il ouvre. Choisis 13 mois si tu as un 13e mois.";
+}
+
+const ecrire = (n) => n ? new Intl.NumberFormat("fr-FR", { maximumFractionDigits: 2 }).format(n) : "";
+function reprendre(d) {
+  Object.assign(S, d ? { pays: d.pays, salaire: d.salaire, mois: d.mois, primes: d.primes, choix: new Set(d.choix) } : { salaire: null, primes: null, mois: 12 });
+  garder("salaire", S.salaire ? String(S.salaire) : ""); garder("primes", S.primes ? String(S.primes) : ""); garder("mois", S.mois);
+  $("#salaire").value = ecrire(S.salaire); $("#primes").value = ecrire(S.primes);
+}
+/* Les réponses préparées sur le PC : posées une fois par version, puis on garde ce que la personne change. */
+async function chargerDepart() {
+  let profil = null;
+  try { profil = localStorage.getItem("egide.profil"); } catch {}
+  try { S.depart = (await (await fetch(`/api/aides/depart${/^\d+$/.test(profil || "") ? `?profil=${profil}` : ""}`)).json()).depart; } catch { return; }
+  if (S.depart && lire("depart", null) !== S.depart.version) { garder("depart", S.depart.version); reprendre(S.depart); }
+}
+function lireDepart() {
+  const d = S.depart, p = $("#depart");
+  p.hidden = !d;
+  if (!d) return;
+  const pareil = S.salaire === d.salaire && S.mois === d.mois && S.primes === d.primes;
+  p.replaceChildren(pareil ? `Profil « ${d.nom} », rempli avec ${d.source}. ` : "", el("button", { class: "lien", type: "button",
+    onclick: () => { reprendre(pareil ? null : d); afficherFormulaire(); chercher(); $("#depart button").focus({ preventScroll: true }); } }, pareil ? "Vider le salaire" : `Remplir avec ${d.source}`));
+}
+
+function afficherFormulaire() {
+  $("#pays").replaceChildren(...Object.entries(PAYS).map(([k, [nom]]) => el("button", { class: "tampon", type: "button", "aria-pressed": String(S.pays === k),
+    onclick: () => { S.pays = k; afficherFormulaire(); chercher(); } }, nom)));
+  $("#age").value = S.age; $("#age-lu").textContent = S.age;
+  $("#mois").replaceChildren(...[12, 13, 14].map((n) => el("button", { class: "tampon", type: "button", "data-mois": n, "aria-pressed": String(S.mois === n),
+    onclick: () => { S.mois = n; garder("mois", n); afficherFormulaire(); $(`[data-mois="${n}"]`).focus({ preventScroll: true }); if (S.reponse) afficher(); } }, `${n} mois`)));
+  lireSalaire();
+  const situations = S.reponse?.situations || [];
+  $("#situations").replaceChildren(...situations.map(([k, libelle]) => el("button", { class: "tampon", type: "button", "data-cle": k, "aria-pressed": String(S.choix.has(k)),
+    onclick: () => { S.choix.has(k) ? S.choix.delete(k) : S.choix.add(k); afficherFormulaire(); $(`[data-cle="${k}"]`).focus({ preventScroll: true }); chercher(); } }, libelle)),
+    S.choix.size ? el("button", { class: "effacer", type: "button", onclick: () => { S.choix.clear(); afficherFormulaire(); chercher(); } }, "Tout effacer") : "");
+}
+function afficher() {
+  const r = S.reponse, mots = net(S.recherche).split(/\s+/).filter(Boolean);
+  if (!$("#situations [data-cle]")) afficherFormulaire();
+  const garde = (a) => mots.every((m) => net([a.nom, a.nom_local, a.resume, a.montant, a.conditions, a.organisme].join(" ")).includes(m));
+  const tropHaut = r.themes.flatMap((t) => t.aides).filter((a) => garde(a) && avis(a)?.etat === "depasse");
+  const themes = r.themes.map((t) => ({ ...t, aides: t.aides.filter((a) => garde(a) && !tropHaut.includes(a)) })).filter((t) => t.aides.length);
+  const toutes = themes.flatMap((t) => t.aides), vises = toutes.filter((a) => a.vise).length;
+  $("#titre").textContent = `${PAYS[S.pays][1]}, à ${S.age} ans : ${pluriel(toutes.length, "aide")}${mots.length ? ` pour « ${S.recherche} »` : ""}`;
+  $("#sous").textContent = !S.choix.size ? "Toutes les aides ouvertes à ton âge. Presse ce qui te ressemble, en haut, pour ne garder que les tiennes."
+    : `${vises} ${vises > 1 ? "visent" : "vise"} ta situation, ${vises > 1 ? "elles passent" : "elle passe"} en premier dans chaque thème. Le reste est ouvert à tout le monde. Touche une aide pour voir ses conditions.`;
+  if (tropHaut.length) $("#sous").textContent += ` Ton salaire dépasse le plafond de ${pluriel(tropHaut.length, "autre")} : ${tropHaut.length > 1 ? "elles sont rangées" : "elle est rangée"} tout en bas.`;
+  $("#sommaire").replaceChildren(...themes.map((t) => el("a", { href: `#theme-${t.cle}` }, `${t.titre} `, el("span", {}, t.aides.length))));
+  const bientot = toutes.filter((a) => r.bientot.includes(a.cle)).sort((a, b) => a.jours_restants - b.jours_restants);
+  $("#bientot").hidden = !bientot.length;
+  $("#bientot").replaceChildren(el("h3", {}, "Se terminent bientôt"), el("ul", {}, bientot.map((a) => el("li", {}, el("button", { type: "button", onclick: () => ouvrir(a.cle) },
+    el("b", {}, a.jours_restants === 0 ? "aujourd'hui" : a.jours_restants === 1 ? "demain" : `dans ${a.jours_restants} jours`), el("span", {}, a.nom))))));
+  $("#themes").replaceChildren(...(themes.length ? themes.map((t) => el("section", { class: "theme", id: `theme-${t.cle}` }, el("h2", {}, t.titre),
+    t.cle === "mobilite" && S.pays === "es" ? el("p", {}, "À faire en premier quand on vient de France : l'inscription de citoyen de l'Union (avec le NIE) ouvre presque toutes les autres aides.") : null,
+    el("div", { class: "aides" }, t.aides.map(ficheAide)))) : [el("p", { class: "vide" }, "Aucune aide ne correspond. Essaie un autre mot, ou retire une situation.")]));
+  $("#trop-haut").hidden = !tropHaut.length;
+  $("#trop-haut summary").textContent = `Ton salaire dépasse le plafond (${tropHaut.length})`;
+  $("#trop-haut .aides").replaceChildren(...tropHaut.map(ficheAide));
+  const aPart = r.a_part.filter(garde);
+  $("#a-part").hidden = !aPart.length;
+  $("#a-part summary").textContent = `Fermées ou pas encore ouvertes (${aPart.length})`;
+  $("#a-part .aides").replaceChildren(...aPart.map(ficheAide));
+}
+
+let attente;
+const patienter = (f, ms) => { clearTimeout(attente); attente = setTimeout(f, ms); };
+$("#age").addEventListener("input", (ev) => { S.age = Number(ev.target.value); $("#age-lu").textContent = S.age; patienter(chercher, 180); });
+for (const cle of ["salaire", "primes"]) $(`#${cle}`).addEventListener("input", (ev) => { S[cle] = Revenus.lireMontant(ev.target.value); garder(cle, S[cle] ? String(S[cle]) : ""); lireSalaire(); patienter(() => { if (S.reponse) afficher(); }, 200); });
+$("#recherche").addEventListener("input", (ev) => patienter(() => { S.recherche = ev.target.value.trim(); if (S.reponse) afficher(); }, 150));
+$("#salaire").value = ecrire(S.salaire); $("#primes").value = ecrire(S.primes);
+chargerDepart().finally(() => { afficherFormulaire(); chercher(); });
+</script>
+</body>
+</html>

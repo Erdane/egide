@@ -11,16 +11,28 @@ from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 from typing import Literal
 
-from fastapi import FastAPI, HTTPException, Request
+from fastapi import FastAPI, HTTPException, Query, Request
 from fastapi.responses import FileResponse, Response
+from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
-from . import catalogue
+from . import aides, catalogue
 from .base import ECHEANCES, Base, amorcer
 
 RACINE = Path(__file__).resolve().parents[2]
 STATIQUE = Path(__file__).parent / "static"
 TAILSCALE = (ipaddress.ip_network("100.64.0.0/10"), ipaddress.ip_network("fd7a:115c:a1e0::/48"))
+HOTES_LOCAUX = {"localhost", "127.0.0.1", "[::1]"}
+_HOTE = re.compile(r"^(\[[0-9a-f:.]+\]|[a-z0-9.-]+)(:\d{1,5})?$")
+
+
+def hote_permis(hote: str | None) -> bool:
+    """Le nom sous lequel on appelle Égide : ce PC, ou son nom Tailscale (*.ts.net, que seul Tailscale fait pointer).
+
+    Tout autre nom, c'est une page qui a fait pointer son propre domaine vers ce PC (« DNS rebinding ») : pour le
+    navigateur, elle lit alors son propre site, et pourrait lire le salaire et les contrats. Refusé."""
+    m = _HOTE.match((hote or "").strip().lower())
+    return bool(m) and (m.group(1) in HOTES_LOCAUX or m.group(1).endswith(".ts.net"))
 
 
 def _source(entetes) -> str:
@@ -29,6 +41,20 @@ def _source(entetes) -> str:
         return "tailscale" if premiere and any(ipaddress.ip_address(premiere) in r for r in TAILSCALE) else "local"
     except ValueError:
         return "local"
+
+
+def _depart(fichier: Path, entetes, profil: int | None) -> dict | None:
+    """Les réponses préparées d'un profil (`data/aides-depart.json`, jamais dans le dépôt), pour qui a le droit de les voir :
+    la page ouverte sur ce PC, ou un des comptes Tailscale de `comptes`. `tailscale serve` pose lui-même cet en-tête."""
+    try:
+        d = json.loads(fichier.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return None
+    if entetes.get("x-forwarded-for") and (entetes.get("tailscale-user-login") or "").lower() not in {c.lower() for c in d.get("comptes", [])}:
+        return None
+    if profil is not None and profil != d["profil"]:
+        return None
+    return {k: d[k] for k in ("version", "profil", "source", "pays", "salaire", "mois", "primes", "choix")}
 
 
 class Profil(BaseModel):
@@ -152,10 +178,19 @@ def creer_app(dossier: Path = RACINE, amorce: bool = True) -> FastAPI:
     @app.middleware("http")
     async def noter_acces(requete: Request, suite):
         debut = time.perf_counter()
-        reponse = await suite(requete)
+        if hote_permis(requete.headers.get("host")):
+            reponse = await suite(requete)
+        else:
+            reponse = Response("Nom de site non autorisé : ouvre Égide par http://localhost:3009 ou par Tailscale.\n",
+                               status_code=421, media_type="text/plain; charset=utf-8")
         if requete.url.path != "/api/sante":
-            ligne = {"t": round(time.time(), 3), "m": requete.method, "p": requete.url.path[:200], "src": _source(requete.headers),
+            source = _source(requete.headers)
+            ligne = {"t": round(time.time(), 3), "m": requete.method, "p": requete.url.path[:200], "src": source,
                      "s": reponse.status_code, "ms": round((time.perf_counter() - debut) * 1000)}
+            if source == "tailscale":           # le compte, posé par « tailscale serve » (vide pour un appareil à étiquette)
+                ligne["qui"] = (requete.headers.get("tailscale-user-login") or "?")[:120]
+            if reponse.status_code == 421:
+                ligne["hote"] = (requete.headers.get("host") or "")[:120]
             try:
                 journal.parent.mkdir(parents=True, exist_ok=True)
                 with ecriture, journal.open("a", encoding="utf-8") as f:
@@ -173,6 +208,27 @@ def creer_app(dossier: Path = RACINE, amorce: bool = True) -> FastAPI:
     @app.get("/")
     def page():
         return FileResponse(STATIQUE / "index.html", headers={"Cache-Control": "no-cache"})
+
+    @app.get("/aides")
+    def page_aides():
+        return FileResponse(STATIQUE / "aides.html", headers={"Cache-Control": "no-cache"})
+
+    @app.get("/commun.css")
+    def commun():
+        return FileResponse(STATIQUE / "commun.css", media_type="text/css", headers={"Cache-Control": "no-cache"})
+
+    @app.get("/revenus.js")
+    def revenus():
+        return FileResponse(STATIQUE / "revenus.js", media_type="text/javascript", headers={"Cache-Control": "no-cache"})
+
+    class Polices(StaticFiles):                 # des fichiers qui ne changent pas : gardés un an par le navigateur
+        async def get_response(self, chemin, scope):
+            reponse = await super().get_response(chemin, scope)
+            if reponse.status_code == 200:
+                reponse.headers["Cache-Control"] = "public, max-age=31536000, immutable"
+            return reponse
+
+    app.mount("/polices", Polices(directory=STATIQUE / "polices"), name="polices")
 
     @app.get("/icone.svg")
     def icone():
@@ -192,6 +248,20 @@ def creer_app(dossier: Path = RACINE, amorce: bool = True) -> FastAPI:
         contrats = base.contrats(courant["id"])
         return {"profils": profils, "profil": courant, "contrats": contrats, "situations": catalogue.SITUATIONS,
                 "reflexes": reflexes(contrats), "catalogue": catalogue.produits_publics(), "analyse": analyse(contrats)}
+
+    @app.get("/api/aides")
+    def chercher_aides(pays: Literal["fr", "es"] = "fr", age: int = Query(30, ge=aides.AGE_MIN, le=aides.AGE_MAX),
+                       profils: str = Query("", max_length=300)):
+        choix = {p for p in profils.split(",") if p}
+        if choix - aides.CLES_PROFILS:
+            raise HTTPException(422, "Situation inconnue")
+        return {**aides.chercher(pays, age, choix, date.today()), "situations": aides.PROFILS}
+
+    @app.get("/api/aides/depart")
+    def aides_depart(requete: Request, profil: int | None = None):
+        d = _depart(dossier / "data" / "aides-depart.json", requete.headers, profil)
+        nom = next((p["nom"] for p in base.profils() if d and p["id"] == d["profil"]), None)
+        return {"depart": {**d, "nom": nom} if nom else None}
 
     @app.post("/api/profils")
     def nouveau_profil(p: Profil):

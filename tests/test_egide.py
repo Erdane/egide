@@ -1,6 +1,7 @@
 """Tests d'Égide : le catalogue est cohérent, l'amorce crée le profil, l'API recopie, règle et analyse."""
 from __future__ import annotations
 
+import json
 import re
 
 import pytest
@@ -71,7 +72,7 @@ def test_le_reflexe_depend_des_contrats():
 # --- l'API ---------------------------------------------------------------------------------
 @pytest.fixture
 def client_vide(tmp_path):
-    return TestClient(creer_app(tmp_path))
+    return TestClient(creer_app(tmp_path), base_url="http://localhost:3009")
 
 
 @pytest.fixture
@@ -161,3 +162,34 @@ def test_les_anciennes_bases_recoivent_les_echeances(tmp_path):
     base.cx.close()
     base = Base(tmp_path / "e.db")
     assert "echeance" in {l[1] for l in base.cx.execute("PRAGMA table_info(contrats)")}
+
+
+def test_un_nom_de_site_etranger_est_refuse(tmp_path):
+    # « DNS rebinding » : une page fait pointer son domaine vers ce PC et lit Égide comme son propre site
+    from egide.app import hote_permis
+    client = TestClient(creer_app(tmp_path), base_url="http://localhost:3009")
+    assert client.get("/api/etat").status_code == 200
+    r = client.get("/api/etat", headers={"host": "piege.example:3009"})
+    assert r.status_code == 421 and "localhost" in r.text
+    assert client.get("/api/etat", headers={"host": "pc.tail1234.ts.net:10004", "x-forwarded-for": "100.101.102.103",
+                                           "tailscale-user-login": "moi@exemple.fr"}).status_code == 200
+    for bon in ("localhost", "127.0.0.1:3009", "[::1]:3009", "PC.tail1234.TS.NET"):
+        assert hote_permis(bon), bon
+    for mauvais in (None, "", "piege.example", "ts.net.piege.example", "localhost.piege.example", "127.0.0.1@piege.example",
+                    "pc.ts.net:abc", "a b.ts.net"):
+        assert not hote_permis(mauvais), mauvais
+    lignes = [json.loads(l) for l in (tmp_path / "logs" / "acces.jsonl").read_text().splitlines()]
+    assert lignes[-2]["s"] == 421 and lignes[-2]["hote"] == "piege.example:3009"
+    assert lignes[-1]["src"] == "tailscale" and lignes[-1]["qui"] == "moi@exemple.fr"
+    assert "qui" not in lignes[0]
+
+
+def test_les_polices_sont_servies_par_egide(client):
+    for page in ("/", "/aides"):
+        assert "googleapis" not in client.get(page).text
+    r = client.get("/polices/syne-latin.woff2")
+    assert r.status_code == 200 and r.content[:4] == b"wOF2" and "immutable" in r.headers["cache-control"]
+    css = client.get("/commun.css").text
+    for fichier in __import__("re").findall(r"url\(/polices/([^)]+)\)", css):
+        assert client.get(f"/polices/{fichier}").status_code == 200, fichier
+    assert client.get("/polices/../app.py").status_code == 404

@@ -43,6 +43,8 @@ OPPOSITION = "0 892 705 705 (centre d'opposition interbancaire, 7j/7, 24h/24) ou
 
 SOURCE_ULTIM = "https://www.boursobank.com/ultim/"
 DATE_ULTIM = "notice Chubb FRBOTY03361, applicable au 1er janvier 2026"
+SOURCE_SUMERIA = "https://sumeria.eu/fondamentaux/tarifs-limites-24-04-2026/"
+DATE_SUMERIA = "tarifs du 24 avril 2026 et contrat de carte du 19 juin 2026"
 SOURCE_BRED_CARTE = "https://www.bred.fr/medias/pdf/informations-reglementaires/notice-carte-visa-classique.pdf"
 SOURCE_CAMIEG = "https://www.camieg.fr/fileadmin/05-Garanties-Soins/Garanties/Tableau-garanties-camieg.pdf"
 DATE_CAMIEG = "tableau des garanties CAMIEG en vigueur au 1er juillet 2026"
@@ -51,6 +53,7 @@ SOURCE_SANERGI_ASSIST = "https://infos-sanergi-ieg.ca-assurances.com/memo-2P09As
 SOURCE_AXA = "https://ccas.satecassur.com/uploads/documents/Assurance-automobile-Conditions-generales-05-2025-2025-05-15.pdf"
 DATE_AXA = "conditions générales AXA – CCAS 05/2025 et page ccas.satecassur.com/auto"
 
+SUMERIA_TEL = "Dans l'appli Sumeria (blocage immédiat), ou ligne d'opposition : 01 82 88 11 69"
 CHUBB = "Chubb Assistance : +33 1 70 39 12 17, choix 1 (24h/24)"
 CHUBB_SINISTRE = "Déclaration sur bour.so/assurances-voyages, ou +33 1 70 39 12 17, choix 3"
 BRED_ASSIST = "Assistance de la carte : +33 9 69 32 10 03 (24h/24) ou votre-assistance.fr"
@@ -153,6 +156,36 @@ PRODUITS: dict[str, dict] = {
               franchise="Au plus 50 € avant l'opposition (rien pour un achat en ligne frauduleux), sauf négligence grave",
               demarche="Fais opposition tout de suite, puis conteste les opérations auprès de BoursoBank.",
               contact=OPPOSITION, delai="Le plus vite possible ; contestation jusqu'à 13 mois", theme="fraude-carte"),
+        ],
+    },
+    "sumeria-virtuelles": {
+        "nom": "Cartes virtuelles, offre gratuite", "fournisseur": "Sumeria", "type": "carte", "couleur": "turquoise",
+        "source_url": SOURCE_SUMERIA, "source_date": DATE_SUMERIA,
+        "droits": [
+            d("sumeria-plafonds", "Une carte par budget, avec son plafond", "avantage", ["carte", "loisirs"],
+              "Chaque carte virtuelle a un nom et un plafond par mois que tu choisis. Au-delà, ou si le compte est vide, le paiement est refusé : pas de découvert.",
+              plafond="5 cartes réutilisables en même temps, jusqu'à 2 000 € par carte et par mois",
+              conditions="20 créations gratuites par mois, puis 0,50 € par carte. Pour une caution (hôtel, voiture), prends une autre carte : la somme peut rester bloquée 10 à 30 jours.",
+              demarche="Crée la carte dans l'appli, règle son plafond, puis ajoute-la à Google Pay ou Apple Pay pour payer en magasin."),
+            d("sumeria-usage-unique", "Carte à usage unique pour un site inconnu", "avantage", ["carte"],
+              "Le numéro est détruit après le premier paiement de plus de 1,50 € : il ne peut plus resservir. Un remboursement du marchand arrive quand même.",
+              demarche="Dans l'appli, crée une carte « pour 1 paiement »."),
+            d("sumeria-fraude", "Paiements frauduleux remboursés", "banque", ["carte"],
+              "Un paiement que tu n'as pas fait doit t'être remboursé (contrat de carte, article 18).",
+              franchise="Au plus 50 € avant le blocage, rien si ton code n'a pas servi, sauf négligence grave",
+              demarche="Bloque la carte dans l'appli, puis conteste le paiement depuis l'historique.",
+              contact=SUMERIA_TEL, delai="Le plus vite possible ; contestation jusqu'à 13 mois (120 jours si le commerçant est hors d'Europe)",
+              theme="fraude-carte"),
+            d("sumeria-etranger", "Paiements à l'étranger sans frais de change", "avantage", ["voyage"],
+              "Sumeria n'ajoute rien au taux de Visa. Cette offre ne comprend ni assurance voyage ni assistance : paie le voyage lui-même avec une carte qui en a une.",
+              conditions="Garde une autre carte pour les distributeurs : le retrait avec une carte virtuelle n'est pas confirmé."),
+            d("sumeria-depots", "Ton argent, si Sumeria a un problème", "banque", ["coup-dur"],
+              "Sumeria n'est pas une banque : ton argent est gardé à part, dans une banque, hors de portée de ses créanciers.",
+              plafond="Garantie des dépôts jusqu'à 100 000 € si c'est cette banque qui fait faillite"),
+            d("sumeria-frais", "Les frais à éviter", "banque", ["carte"],
+              "Le compte est gratuit tant que tu paies avec tes cartes. Sans paiement pendant deux mois, il coûte 3 € par mois.",
+              conditions="Après 5 paiements refusés dans le mois : 0,90 € par refus. Recharge par la carte d'une autre banque : 2,5 % au-delà de 250 € par mois.",
+              demarche="Alimente le compte par virement, c'est gratuit. Regarde ce qu'il reste sur la carte avant de payer, pour éviter les refus."),
         ],
     },
     "bred-visa-classic": {

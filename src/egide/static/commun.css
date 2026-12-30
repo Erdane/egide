@@ -1,0 +1,156 @@
+/* Polices servies par Égide (licence SIL OFL 1.1, voir /polices/OFL-*.txt) : la page ne demande rien à Google. */
+/* Atkinson Hyperlegible 400 italic, latin-ext */
+@font-face {
+  font-family: 'Atkinson Hyperlegible';
+  font-style: italic;
+  font-weight: 400;
+  font-display: swap;
+  src: url(/polices/atkinson-hyperlegible-italique-latin-ext-400.woff2) format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+/* Atkinson Hyperlegible 400 italic, latin */
+@font-face {
+  font-family: 'Atkinson Hyperlegible';
+  font-style: italic;
+  font-weight: 400;
+  font-display: swap;
+  src: url(/polices/atkinson-hyperlegible-italique-latin-400.woff2) format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+/* Atkinson Hyperlegible 400 normal, latin-ext */
+@font-face {
+  font-family: 'Atkinson Hyperlegible';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url(/polices/atkinson-hyperlegible-latin-ext-400.woff2) format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+/* Atkinson Hyperlegible 400 normal, latin */
+@font-face {
+  font-family: 'Atkinson Hyperlegible';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url(/polices/atkinson-hyperlegible-latin-400.woff2) format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+/* Atkinson Hyperlegible 700 normal, latin-ext */
+@font-face {
+  font-family: 'Atkinson Hyperlegible';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url(/polices/atkinson-hyperlegible-latin-ext-700.woff2) format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+/* Atkinson Hyperlegible 700 normal, latin */
+@font-face {
+  font-family: 'Atkinson Hyperlegible';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url(/polices/atkinson-hyperlegible-latin-700.woff2) format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+/* Syne 600 normal, latin-ext */
+@font-face {
+  font-family: 'Syne';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url(/polices/syne-latin-ext.woff2) format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+/* Syne 600 normal, latin */
+@font-face {
+  font-family: 'Syne';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url(/polices/syne-latin.woff2) format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+/* Syne 700 normal, latin-ext */
+@font-face {
+  font-family: 'Syne';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url(/polices/syne-latin-ext.woff2) format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+/* Syne 700 normal, latin */
+@font-face {
+  font-family: 'Syne';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url(/polices/syne-latin.woff2) format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+/* Syne 800 normal, latin-ext */
+@font-face {
+  font-family: 'Syne';
+  font-style: normal;
+  font-weight: 800;
+  font-display: swap;
+  src: url(/polices/syne-latin-ext.woff2) format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+/* Syne 800 normal, latin */
+@font-face {
+  font-family: 'Syne';
+  font-style: normal;
+  font-weight: 800;
+  font-display: swap;
+  src: url(/polices/syne-latin.woff2) format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+/* Ce que les deux pages d'Égide partagent : les couleurs, les caractères, la bande et ses onglets. */
+:root {
+  --fond: #edf1ea; --papier: #ffffff; --creux: #f4f7f2; --encre: #13261f; --encre-2: #45574f; --encre-3: #73847c;
+  --trait: #d6dfd6; --bouteille: #0f3d2e; --bouteille-2: #1a5a44; --sur-bouteille: #eef4ef; --laiton: #c9a44c; --laiton-clair: #f3e7bf;
+  --couvert: #2e7d4f; --condition: #a96d12; --verifier: #6b7a73; --absent: #b3412f; --perso: #3b5ea8; --piste: #8a6a1c;
+  --focus: #c9a44c; --voile: rgba(10, 30, 22, .5);
+  --affiche: "Syne", "Atkinson Hyperlegible", system-ui, sans-serif;
+  --texte: "Atkinson Hyperlegible", system-ui, -apple-system, "Segoe UI", sans-serif;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --fond: #0a1511; --papier: #11211a; --creux: #172b22; --encre: #e5eee8; --encre-2: #a9bab1; --encre-3: #7d8f86;
+    --trait: #22372d; --bouteille: #0b2c21; --bouteille-2: #154736; --sur-bouteille: #e5eee8; --laiton: #d8b75f; --laiton-clair: #3a3220;
+    --couvert: #57b47e; --condition: #e0a245; --verifier: #93a39b; --absent: #e2735f; --perso: #87a6ef; --piste: #d8b75f;
+    --voile: rgba(0, 0, 0, .6);
+    color-scheme: dark;
+  }
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--fond); color: var(--encre); font-family: var(--texte); font-size: 17px; line-height: 1.5; }
+button, input, select, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; }
+a { color: inherit; }
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.page { width: min(100%, 1120px); margin: 0 auto; padding-left: max(18px, env(safe-area-inset-left, 0px)); padding-right: max(18px, env(safe-area-inset-right, 0px)); }
+.cache { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* --- la bande ---------------------------------------------------------------- */
+.bande { background: var(--bouteille); color: var(--sur-bouteille); padding: calc(18px + env(safe-area-inset-top, 0px)) 0 34px;
+  background-image: radial-gradient(circle at 92% -20%, rgba(201, 164, 76, .22), transparent 42%); }
+.tete { display: flex; align-items: center; gap: 16px 24px; flex-wrap: wrap; }
+.marque { display: flex; align-items: center; gap: 14px; }
+.marque h1 { margin: 0; font-family: var(--affiche); font-weight: 800; font-size: 2.1rem; letter-spacing: -.02em; line-height: 1; }
+.marque p { margin: 3px 0 0; font-size: .95rem; opacity: .82; }
+.profils { margin-left: auto; display: flex; align-items: center; gap: 8px; }
+.profils select { background: rgba(255, 255, 255, .1); border: 1.5px solid rgba(255, 255, 255, .28); color: var(--sur-bouteille); border-radius: 999px; padding: 7px 14px; font-weight: 700; }
+.profils select option { color: #13261f; }
+.bouton-clair { border: 1.5px solid rgba(255, 255, 255, .3); background: transparent; color: var(--sur-bouteille); border-radius: 999px; padding: 7px 14px; font-weight: 700; }
+.onglets { margin-left: auto; display: flex; gap: 4px; padding: 4px; border-radius: 999px; background: rgba(255, 255, 255, .08); }
+.onglets a { text-decoration: none; padding: 8px 16px; border-radius: 999px; font-weight: 700; white-space: nowrap; }
+.onglets a[aria-current="page"] { background: var(--laiton); color: #0f3d2e; }
+.onglets + .profils { margin-left: 0; }
+@media (max-width: 760px) { .onglets { margin-left: 0; width: 100%; } .onglets a { flex: 1; text-align: center; } }

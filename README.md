@@ -51,6 +51,36 @@ catastrophe naturelle) sont les délais légaux minimum. Le contrat peut prévoi
 Pour ajouter un produit connu : une entrée dans `PRODUITS`, des réflexes dans `REFLEXES`, et la source. Les tests
 vérifient que chaque garantie est rangée dans une situation, sourcée, et que ses numéros ont le bon nombre de chiffres.
 
+## Les aides de l'État (`/aides`)
+
+Un second onglet, « Les aides » : 163 aides françaises et 96 aides espagnoles, pour une personne de 25 à 35 ans.
+
+- **Le formulaire :** le pays, l'âge, et ce qui te ressemble (19 situations : j'ai un emploi, je loue, j'attends un
+  enfant, je viens d'arriver…). Les réponses restent dans le navigateur.
+- **Le salaire (facultatif) :** le net par mois avant impôt, payé sur 12, 13 ou 14 mois, et les autres primes. Égide estime le net annuel, le
+  revenu fiscal et le brut, puis dit pour chaque aide à plafond chiffré : ton salaire passe, tout près du plafond, dépend
+  de la zone, à voir avec tout le foyer. Les aides dont le plafond est dépassé sont rangées en bas, jamais supprimées. La
+  comparaison se fait dans le navigateur ([`revenus.js`](src/egide/static/revenus.js)) : le salaire n'est pas envoyé.
+- **La réponse :** les aides rangées en 16 thèmes, celles qui visent ta situation en premier. Chacune se déplie :
+  montant, conditions, revenus, résidence (pour l'Espagne, ce qu'on demande à une personne française), âge, démarche,
+  délai, cumul, organisme, site officiel, et la page où l'information a été lue, avec sa date.
+- **« Se terminent bientôt » :** les aides qui ferment dans les 45 jours. Une aide dont la date de fin est passée se
+  range toute seule dans « Fermées ou pas encore ouvertes ».
+
+Les fiches sont dans [`src/egide/donnees/`](src/egide/donnees), une par ligne. Elles ont été lues le 25 décembre 2026
+sur les sites officiels (service-public.gouv.fr, caf.fr, boe.es, sepe.es, seg-social.es…), puis comparées
+automatiquement à ces pages. Celles qui n'ont pas pu être relues portent « À vérifier ». Aides nationales seulement :
+ni régions, ni communautés autonomes, ni communes. Rien ne se met à jour tout seul : les montants changent surtout au
+1er janvier et au 1er avril.
+
+- `profils` : à qui l'aide s'adresse (« tous » : à tout le monde).
+- `exige` : les situations sans lesquelles elle n'a pas de sens ; il en faut au moins une.
+- Les plafonds chiffrés sont dans [`plafonds.py`](src/egide/plafonds.py) : à changer en même temps que le texte
+  « revenus » de la fiche, un test vérifie que les deux disent la même chose.
+- Des réponses de départ peuvent être posées dans `data/aides-depart.json` (hors du dépôt) : `version`, `profil`, `comptes`,
+  `source`, `pays`, `salaire`, `mois`, `primes`, `choix`. Seuls ce PC et les comptes Tailscale de `comptes` les reçoivent.
+- API : `/api/aides?pays=es&age=30&profils=salarie,locataire`.
+
 ## Commandes
 
 ```

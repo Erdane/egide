@@ -7,53 +7,14 @@
 <meta name="description" content="Tout ce à quoi tu as droit avec tes cartes, ta mutuelle et tes assurances">
 <link rel="icon" href="/icone.svg" type="image/svg+xml">
 <meta name="theme-color" content="#0f3d2e">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Syne:wght@600;700;800&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<link rel="preload" href="/polices/syne-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/polices/atkinson-hyperlegible-latin-400.woff2" as="font" type="font/woff2" crossorigin>
+<link href="/commun.css" rel="stylesheet">
 <style>
 /* Égide, le bouclier : une bande vert bouteille où l'on presse le tampon de ce qui arrive ; dessous, le dossier de
    toutes les garanties concernées, chacune tamponnée (couvert, sous condition, à vérifier), puis le trousseau des
    contrats, les doublons et les trous, les numéros à garder. Le texte est en Atkinson Hyperlegible : le petit
    caractère des contrats, enfin lisible. */
-:root {
-  --fond: #edf1ea; --papier: #ffffff; --creux: #f4f7f2; --encre: #13261f; --encre-2: #45574f; --encre-3: #73847c;
-  --trait: #d6dfd6; --bouteille: #0f3d2e; --bouteille-2: #1a5a44; --sur-bouteille: #eef4ef; --laiton: #c9a44c; --laiton-clair: #f3e7bf;
-  --couvert: #2e7d4f; --condition: #a96d12; --verifier: #6b7a73; --absent: #b3412f; --perso: #3b5ea8; --piste: #8a6a1c;
-  --focus: #c9a44c; --voile: rgba(10, 30, 22, .5);
-  --affiche: "Syne", "Atkinson Hyperlegible", system-ui, sans-serif;
-  --texte: "Atkinson Hyperlegible", system-ui, -apple-system, "Segoe UI", sans-serif;
-  color-scheme: light;
-}
-@media (prefers-color-scheme: dark) {
-  :root {
-    --fond: #0a1511; --papier: #11211a; --creux: #172b22; --encre: #e5eee8; --encre-2: #a9bab1; --encre-3: #7d8f86;
-    --trait: #22372d; --bouteille: #0b2c21; --bouteille-2: #154736; --sur-bouteille: #e5eee8; --laiton: #d8b75f; --laiton-clair: #3a3220;
-    --couvert: #57b47e; --condition: #e0a245; --verifier: #93a39b; --absent: #e2735f; --perso: #87a6ef; --piste: #d8b75f;
-    --voile: rgba(0, 0, 0, .6);
-    color-scheme: dark;
-  }
-}
-* { box-sizing: border-box; }
-[hidden] { display: none !important; }
-html { -webkit-text-size-adjust: 100%; }
-body { margin: 0; background: var(--fond); color: var(--encre); font-family: var(--texte); font-size: 17px; line-height: 1.5; }
-button, input, select, textarea { font: inherit; color: inherit; }
-button { cursor: pointer; }
-a { color: inherit; }
-:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
-.page { width: min(100%, 1120px); margin: 0 auto; padding-left: max(18px, env(safe-area-inset-left, 0px)); padding-right: max(18px, env(safe-area-inset-right, 0px)); }
-.cache { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-
-/* --- la bande ---------------------------------------------------------------- */
-.bande { background: var(--bouteille); color: var(--sur-bouteille); padding: calc(18px + env(safe-area-inset-top, 0px)) 0 34px;
-  background-image: radial-gradient(circle at 92% -20%, rgba(201, 164, 76, .22), transparent 42%); }
-.tete { display: flex; align-items: center; gap: 16px 24px; flex-wrap: wrap; }
-.marque { display: flex; align-items: center; gap: 14px; }
-.marque h1 { margin: 0; font-family: var(--affiche); font-weight: 800; font-size: 2.1rem; letter-spacing: -.02em; line-height: 1; }
-.marque p { margin: 3px 0 0; font-size: .95rem; opacity: .82; }
-.profils { margin-left: auto; display: flex; align-items: center; gap: 8px; }
-.profils select { background: rgba(255, 255, 255, .1); border: 1.5px solid rgba(255, 255, 255, .28); color: var(--sur-bouteille); border-radius: 999px; padding: 7px 14px; font-weight: 700; }
-.profils select option { color: #13261f; }
-.bouton-clair { border: 1.5px solid rgba(255, 255, 255, .3); background: transparent; color: var(--sur-bouteille); border-radius: 999px; padding: 7px 14px; font-weight: 700; }
 .question { display: grid; grid-template-columns: minmax(0, 1fr) minmax(240px, 360px); gap: 14px 28px; align-items: end; margin: 34px 0 18px; }
 .question h2 { margin: 0; font-family: var(--affiche); font-weight: 800; font-size: clamp(2.2rem, 5.6vw, 3.9rem); line-height: .98; letter-spacing: -.035em; }
 .question h2 span { color: var(--laiton); }
@@ -238,6 +199,7 @@ dialog::backdrop { background: var(--voile); }
         <svg width="46" height="52" viewBox="0 0 46 52" aria-hidden="true"><path d="M23 2l20 7v15c0 13-9 22-20 26C12 46 3 37 3 24V9z" fill="var(--laiton)"/><path d="M23 9l13 4.6V24c0 8.6-5.6 14.8-13 18.4C15.6 38.8 10 32.6 10 24V13.6z" fill="var(--bouteille)"/><path d="M16.5 25.5l4.5 4.5 9-9.5" fill="none" stroke="var(--laiton)" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
         <div><h1>Égide</h1><p id="resume">Tout ce à quoi tu as droit.</p></div>
       </div>
+      <nav class="onglets" aria-label="Les deux parties d'Égide"><a href="/" aria-current="page">Mes contrats</a><a href="/aides">Les aides</a></nav>
       <div class="profils">
         <label class="cache" for="profil">Profil</label>
         <select id="profil"></select>
@@ -464,14 +426,14 @@ function afficherDossier(liste) {
   }
   const ordre = { notice: 0, verifie: 0, "source-tierce": 1, typique: 2, piste: 3, perso: 1, absent: 9 };
   choix.sort((a, b) => (ordre[a.g.statut] - ordre[b.g.statut]) || (b.g.valeur || 0) - (a.g.valeur || 0));
-  zone.replaceChildren(
+  zone.replaceChildren(...[
     el("h2", {}, titre), el("p", { class: "sous" }, sous),
     reflexe ? el("div", { class: "reflexe" }, icone("bouclier", 40), el("div", {}, el("b", {}, "Le bon réflexe"), el("p", {}, reflexe))) : null,
     choix.length ? el("div", { class: "garanties" }, choix.map(carteGarantie))
       : el("p", { class: "vide-dossier" }, S.recherche ? "Rien ne correspond. Essaie un autre mot."
         : S.contrat ? "Ce contrat n'a pas encore de garanties. Ajoute-les avec « + Ajouter une garantie » : ce qu'il couvre, le plafond, qui appeler."
         : "Aucun de tes contrats ne prévoit rien pour ça. Si tu sais qu'un contrat le couvre, ajoute la garantie depuis le trousseau."),
-    S.contrat ? formulaireContrat(e.contrats.find((x) => x.id === S.contrat)) : null);
+    S.contrat ? formulaireContrat(e.contrats.find((x) => x.id === S.contrat)) : null].filter(Boolean));
 }
 
 function reseau(c) {
